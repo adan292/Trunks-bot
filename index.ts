@@ -86,6 +86,20 @@ async function startBot() {
         return
       }
 
+      // Comando .ping -> mide latencia básica
+      if (trimmed === '.ping') {
+        try {
+          const start = Date.now()
+          // Enviamos un mensaje temporal para medir RTT (round-trip)
+          await sock.sendMessage(from, { text: '🏓 Ping...', mentions: [sender] })
+          const latency = Date.now() - start
+          await sock.sendMessage(from, { text: `🏓 Pong! Latencia aproximada: ${latency}ms`, mentions: [sender] })
+        } catch (e) {
+          console.error('[ping error]', e)
+        }
+        return
+      }
+
       // Respuesta por defecto a menciones directas (opcional, ligero)
       if (trimmed.toLowerCase().includes(BOT_NAME.toLowerCase()) || trimmed.toLowerCase().includes('trunks-bot')) {
         const reply = `¡Heh! ${OWNER} me invocó desde el futuro. Si quieres el menú escribe * .menu *`
@@ -130,6 +144,7 @@ function buildTrunksMenu(userJid: string) {
     'Soy Trunks, viajero del tiempo y tu asistente de batalla. Aquí están los comandos básicos:',
     '',
     '• .menu - Muestra este menú',
+    '• .ping - Mide la latencia del bot',
     '• (próximos comandos) - añadir comandos personalizados aquí',
     '',
     'Nota: Estoy hecho para proteger este grupo de amenazas temporales... y para un poco de estilo DBZ 💥',
